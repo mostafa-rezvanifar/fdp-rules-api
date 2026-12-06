@@ -1,0 +1,114 @@
+"""Central, read-only API that serves the FDP metadata rules."""
+import os
+from pathlib import Path
+
+from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from app.rules import (
+    LAYER_ORDER,
+    count_fields,
+    get_field,
+    get_layer,
+    load_rules,
+    strip_proposed,
+)
+from app.security import RateLimitMiddleware
+
+RULES_PATH = Path(__file__).resolve().parent.parent / "data" / "rules.json"
+DATA, SHA256 = load_rules(RULES_PATH)
+RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
+
+app = FastAPI(
+    title="FDP Metadata Rules API",
+    description="Read-only API serving the metadata rules of the FAIR Data Point "
+                "(instruction manual) for all four layers.",
+    version=DATA["version"],
+)
+
+
+def not_found(message, **details):
+    return JSONResponse(status_code=404, content={"error": message, **details})
+
+
+def prepare(payload, include_proposed):
+    return payload if include_proposed else strip_proposed(payload)
+
+
+@app.middleware("http")
+async def add_standard_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Rules-Version"] = DATA["version"]
+    response.headers["ETag"] = f'"{SHA256}"'
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    return response
+
+
+# Middleware order: the one added last runs first (outermost).
+# CORS is outermost so that even 429 responses carry CORS headers.
+app.add_middleware(RateLimitMiddleware, limit=RATE_LIMIT_PER_MINUTE, window=60.0)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],          # public, read-only data, no credentials
+    allow_methods=["GET"],
+    allow_headers=[],
+    expose_headers=["ETag", "X-Rules-Version", "Retry-After"],
+)
+
+
+@app.get("/")
+def root():
+    return {
+        "name": "FDP Metadata Rules API",
+        "rules_version": DATA["version"],
+        "license": "MIT",
+        "links": {
+            "rules": "/api/v1/rules",
+            "layers": [f"/api/v1/rules/{layer}" for layer in LAYER_ORDER],
+            "version": "/api/v1/version",
+            "health": "/api/v1/health",
+            "openapi": "/openapi.json",
+            "docs": "/docs",
+        },
+    }
+
+
+@app.get("/api/v1/health")
+def health():
+    return {"status": "ok"}
+
+
+@app.get("/api/v1/version")
+def version():
+    return {
+        "rules_version": DATA["version"],
+        "status": DATA["status"],
+        "sha256": SHA256,
+        "layers": LAYER_ORDER,
+        "field_count": count_fields(DATA),
+    }
+
+
+@app.get("/api/v1/rules")
+def all_rules(include_proposed: bool = False):
+    return prepare(DATA, include_proposed)
+
+
+@app.get("/api/v1/rules/{layer}")
+def layer_rules(layer: str, include_proposed: bool = False):
+    layer_data = get_layer(DATA, layer)
+    if layer_data is None:
+        return not_found("layer not found", layer=layer, valid_layers=LAYER_ORDER)
+    return prepare(layer_data, include_proposed)
+
+
+@app.get("/api/v1/rules/{layer}/{field}")
+def field_rule(layer: str, field: str, include_proposed: bool = False):
+    if get_layer(DATA, layer) is None:
+        return not_found("layer not found", layer=layer, valid_layers=LAYER_ORDER)
+    rule = get_field(DATA, layer, field)
+    if rule is None:
+        return not_found("field not found", layer=layer, field=field)
+    return prepare(rule, include_proposed)
