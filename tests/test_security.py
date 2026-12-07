@@ -61,12 +61,12 @@ def test_cors_allows_get_from_any_origin():
     assert r.headers["access-control-allow-origin"] == "*"
 
 
-def test_cors_preflight_rejects_post():
+def test_cors_preflight_rejects_delete():
     r = main_client.options(
         "/api/v1/rules",
         headers={
             "Origin": "https://example.org",
-            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Method": "DELETE",
         },
     )
     assert r.status_code == 400

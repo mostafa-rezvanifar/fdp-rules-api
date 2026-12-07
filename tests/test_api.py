@@ -78,7 +78,7 @@ def test_proposed_constraints_with_flag():
     assert r.json()["proposed_constraints"]["max_chars"] == 500
 
 
-def test_api_is_read_only():
+def test_rules_cannot_be_changed():
     assert client.post("/api/v1/rules", json={}).status_code == 405
     assert client.put("/api/v1/rules/fdp/title", json={}).status_code == 405
     assert client.delete("/api/v1/rules/fdp").status_code == 405

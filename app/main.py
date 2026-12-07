@@ -1,11 +1,14 @@
 """Central, read-only API that serves the FDP metadata rules."""
 import os
 from pathlib import Path
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
 
+from app.checker import check_metadata
 from app.rules import (
     LAYER_ORDER,
     count_fields,
@@ -19,11 +22,13 @@ from app.security import RateLimitMiddleware
 RULES_PATH = Path(__file__).resolve().parent.parent / "data" / "rules.json"
 DATA, SHA256 = load_rules(RULES_PATH)
 RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
+MAX_VALUE_CHARS = 20000
 
 app = FastAPI(
     title="FDP Metadata Rules API",
-    description="Read-only API serving the metadata rules of the FAIR Data Point "
-                "(instruction manual) for all four layers.",
+    description="Serves the metadata rules of the FAIR Data Point (instruction manual) "
+                "for all four layers (GET), and checks a submitted metadata record "
+                "against them (POST /api/v1/validate). Nothing is stored.",
     version=DATA["version"],
 )
 
@@ -52,8 +57,8 @@ app.add_middleware(RateLimitMiddleware, limit=RATE_LIMIT_PER_MINUTE, window=60.0
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],          # public, read-only data, no credentials
-    allow_methods=["GET"],
-    allow_headers=[],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
     expose_headers=["ETag", "X-Rules-Version", "Retry-After"],
 )
 
@@ -67,6 +72,7 @@ def root():
         "links": {
             "rules": "/api/v1/rules",
             "layers": [f"/api/v1/rules/{layer}" for layer in LAYER_ORDER],
+            "validate": "/api/v1/validate",
             "version": "/api/v1/version",
             "health": "/api/v1/health",
             "openapi": "/openapi.json",
@@ -112,3 +118,37 @@ def field_rule(layer: str, field: str, include_proposed: bool = False):
     if rule is None:
         return not_found("field not found", layer=layer, field=field)
     return prepare(rule, include_proposed)
+
+
+class ValidateRequest(BaseModel):
+    layer: str
+    metadata: dict[str, Any] = Field(max_length=100)
+
+    model_config = {
+        "json_schema_extra": {
+            "example": {
+                "layer": "fdp",
+                "metadata": {
+                    "title": "EEPA FAIR Data Point",
+                    "contact_point": "HDS@eepa.be",
+                    "license": "https://opensource.org/license/MIT",
+                    "language": "http://id.loc.gov/vocabulary/iso639-1/en",
+                    "version": "1.1",
+                },
+            }
+        }
+    }
+
+
+@app.post("/api/v1/validate")
+def validate_endpoint(body: ValidateRequest, include_proposed: bool = False):
+    """Check one metadata record (one layer) and list what is wrong. Nothing is stored."""
+    if get_layer(DATA, body.layer) is None:
+        return not_found("layer not found", layer=body.layer, valid_layers=LAYER_ORDER)
+    too_long = [k for k, v in body.metadata.items() if len(str(v)) > MAX_VALUE_CHARS]
+    if too_long:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "value too long", "fields": too_long, "max_chars": MAX_VALUE_CHARS},
+        )
+    return check_metadata(DATA, body.layer, body.metadata, include_proposed)
