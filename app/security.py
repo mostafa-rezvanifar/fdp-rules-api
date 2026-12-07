@@ -6,6 +6,8 @@ from app.limiter import SlidingWindowLimiter
 
 # The platform health check must never be blocked by the limiter.
 EXEMPT_SUFFIXES = ("/health",)
+# The page's own files (css/js) must not use up a visitor's request budget.
+EXEMPT_PREFIXES = ("/static/",)
 
 
 class RateLimitMiddleware(BaseHTTPMiddleware):
@@ -17,7 +19,8 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         self.window = window
 
     async def dispatch(self, request, call_next):
-        if request.url.path.endswith(EXEMPT_SUFFIXES):
+        path = request.url.path
+        if path.endswith(EXEMPT_SUFFIXES) or path.startswith(EXEMPT_PREFIXES):
             return await call_next(request)
         client = request.client.host if request.client else "unknown"
         allowed, retry_after = self.limiter.check(client)

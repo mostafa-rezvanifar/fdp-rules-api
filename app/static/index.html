@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FDP Metadata Checker</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>FDP Metadata Checker</h1>
+    <p class="lead">Enter the metadata of your FAIR Data Point and see which fields are right and which must be corrected.
+      The rules come from the FDP instruction manual.</p>
+    <ol class="steps"><li>1. Choose the layer</li><li>2. Fill in the fields</li><li>3. Check</li></ol>
+  </header>
+  <main>
+    <section class="card" aria-label="Layer">
+      <div class="tabs" id="tabs" role="group" aria-label="Choose the layer"></div>
+      <p class="layer-note" id="layer-note"></p>
+      <div class="toolbar">
+        <button type="button" id="example-ok">Load a correct example</button>
+        <button type="button" id="example-bad">Load an example with errors</button>
+        <button type="button" id="clear">Clear</button>
+      </div>
+    </section>
+
+    <div class="error-box" id="error" role="alert" hidden></div>
+
+    <section class="card" aria-label="Metadata fields">
+      <div id="fields"></div>
+      <div class="toolbar">
+        <button type="button" class="primary" id="check">Check my metadata</button>
+        <label><input type="checkbox" id="proposed"> Also show warnings from proposed (not yet approved) constraints</label>
+      </div>
+    </section>
+
+    <section class="card" id="results" aria-label="Result" hidden>
+      <p id="summary" aria-live="polite"></p>
+      <ul class="warnings" id="warnings"></ul>
+    </section>
+
+    <section class="card" aria-label="Use from your own application">
+      <details>
+        <summary>Use this check from your own application</summary>
+        <p>Your application can fetch the rules with <code>GET /api/v1/rules/&lt;layer&gt;</code> and check a record with
+          <code>POST /api/v1/validate</code>. The command below is built from what you typed.
+          Full documentation: <a href="/docs">/docs</a>.</p>
+        <pre id="curl"></pre>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <p>Nothing you type here is stored. <span id="version"></span></p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

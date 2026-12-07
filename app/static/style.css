@@ -1,0 +1,60 @@
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1d2430; --muted: #5b6573; --line: #d9dee5;
+  --accent: #0b5cad; --ok: #1a7f37; --ok-bg: #e6f4ea; --bad: #b42318; --bad-bg: #fdeceb;
+  --warn: #8a5a00; --warn-bg: #fff4d6; --info: #4b5563; --info-bg: #eceff3;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #11151b; --card: #1a2029; --text: #e6e9ee; --muted: #9aa5b4; --line: #303a47;
+    --accent: #6cb2ff; --ok: #5bd17a; --ok-bg: #12301d; --bad: #ff8a80; --bad-bg: #3a1a18;
+    --warn: #f2c14e; --warn-bg: #3a2e10; --info: #c0c8d4; --info-bg: #262e3a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+header, main, footer { max-width: 980px; margin: 0 auto; padding: 16px; }
+h1 { margin: 8px 0 4px; font-size: 1.6rem; }
+.lead { color: var(--muted); margin: 0 0 12px; }
+.steps { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; padding: 0; list-style: none; }
+.steps li { background: var(--info-bg); color: var(--info); border-radius: 999px; padding: 4px 12px; font-size: .9rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin: 12px 0; }
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.tabs button { border: 1px solid var(--line); background: var(--card); color: var(--text);
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font: inherit; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.layer-note { color: var(--muted); margin: 8px 0 0; font-size: .92rem; }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.toolbar button, .primary { border: 1px solid var(--line); background: var(--card); color: var(--text);
+  padding: 8px 14px; border-radius: 8px; cursor: pointer; font: inherit; }
+.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px 16px;
+  padding: 12px 0; border-top: 1px solid var(--line); }
+.field:first-child { border-top: 0; }
+@media (max-width: 720px) { .field { grid-template-columns: 1fr; } }
+.field label { font-weight: 600; }
+.badge { display: inline-block; font-size: .75rem; font-weight: 500; padding: 1px 8px; margin-left: 6px;
+  border-radius: 999px; background: var(--info-bg); color: var(--info); vertical-align: middle; }
+.rule { color: var(--muted); font-size: .88rem; margin: 2px 0 0; }
+.hint { color: var(--muted); font-size: .85rem; margin: 2px 0 0; overflow-wrap: anywhere; }
+input[type="text"], textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+textarea { min-height: 84px; resize: vertical; }
+.result { margin-top: 6px; font-size: .92rem; }
+.pill { display: inline-block; font-weight: 600; font-size: .8rem; padding: 1px 10px; border-radius: 999px; margin-right: 6px; }
+.pill.PASS { background: var(--ok-bg); color: var(--ok); }
+.pill.FAIL { background: var(--bad-bg); color: var(--bad); }
+.pill.MISSING { background: var(--warn-bg); color: var(--warn); }
+.pill.NOT_CHECKABLE { background: var(--info-bg); color: var(--info); }
+.field.FAIL input, .field.FAIL textarea { border-color: var(--bad); }
+.field.MISSING input, .field.MISSING textarea { border-color: var(--warn); }
+.fix { margin: 4px 0 0; color: var(--text); }
+.fix code, code { background: var(--info-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+#summary { font-weight: 600; }
+#summary.ok { color: var(--ok); } #summary.bad { color: var(--bad); }
+.counts { color: var(--muted); font-weight: 400; margin-left: 8px; }
+.warnings { margin: 8px 0 0; padding-left: 20px; color: var(--warn); }
+pre { background: var(--info-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: .85rem; }
+.error-box { background: var(--bad-bg); color: var(--bad); padding: 10px 12px; border-radius: 8px; margin-top: 12px; }
+footer { color: var(--muted); font-size: .85rem; }

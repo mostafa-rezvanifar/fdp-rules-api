@@ -5,7 +5,8 @@ from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from app.checker import check_metadata
@@ -23,6 +24,11 @@ RULES_PATH = Path(__file__).resolve().parent.parent / "data" / "rules.json"
 DATA, SHA256 = load_rules(RULES_PATH)
 RATE_LIMIT_PER_MINUTE = int(os.environ.get("RATE_LIMIT_PER_MINUTE", "60"))
 MAX_VALUE_CHARS = 20000
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+PAGE_HEADERS = {
+    # the page only loads its own files and talks to this same server
+    "Content-Security-Policy": "default-src 'self'; frame-ancestors 'none'",
+}
 
 app = FastAPI(
     title="FDP Metadata Rules API",
@@ -63,6 +69,14 @@ app.add_middleware(
 )
 
 
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.get("/app", include_in_schema=False)
+def checker_page():
+    return FileResponse(STATIC_DIR / "index.html", media_type="text/html", headers=PAGE_HEADERS)
+
+
 @app.get("/")
 def root():
     return {
@@ -72,6 +86,7 @@ def root():
         "links": {
             "rules": "/api/v1/rules",
             "layers": [f"/api/v1/rules/{layer}" for layer in LAYER_ORDER],
+            "app": "/app",
             "validate": "/api/v1/validate",
             "version": "/api/v1/version",
             "health": "/api/v1/health",
