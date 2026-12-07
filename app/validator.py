@@ -25,6 +25,21 @@ def normalize(actual):
     return str(actual).strip()
 
 
+def is_date(text):
+    """dd-mm-yyyy, yyyy-mm-dd, dd/mm/yyyy or an ISO date-time like 2025-12-09T23:00:00.000Z."""
+    for fmt in DATE_FORMATS:
+        try:
+            datetime.strptime(text, fmt)
+            return True
+        except ValueError:
+            continue
+    try:
+        datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return True
+    except ValueError:
+        return False
+
+
 def split_items(text):
     return [part.strip() for part in re.split(r"[\n,;]+", text) if part.strip()]
 
@@ -63,12 +78,8 @@ def validate(rule, actual, context=None):
         return "NOT_CHECKABLE", "system-generated; the manual defines no expected form"
 
     if rtype == "date":
-        for fmt in DATE_FORMATS:
-            try:
-                datetime.strptime(text, fmt)
-                return "PASS", "is a valid date (the manual defines no format)"
-            except ValueError:
-                continue
+        if is_date(text):
+            return "PASS", "is a valid date (the manual defines no format)"
         return "FAIL", "not a recognisable date"
 
     if rtype == "fixed_value":
