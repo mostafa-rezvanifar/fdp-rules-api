@@ -1,7 +1,7 @@
 {
   "version": "0.2.0",
   "status": "draft - manual rules (step 2) + proposed description constraints (source: my_proposal, pending approval)",
-  "source": "Configuring the metadata of your FDP (instruction manual)",
+  "source": "Configuring the metadata of FDP (instruction manual) - https://docs.superhuman.com/d/Setup-FAIR-Data-Space-Application-Ecosystem-Ubuntu_d8P_41_sX2J/Configuring-the-metadata-of-your-FDP_surQjiXr#FAIR-Data-Point-Top-Level-Entry-Point_tu-nP8Fg/r13",
   "rule_types": {
     "automatic": "filled by the system, must not be edited by the user",
     "leave_empty": "must stay empty",
