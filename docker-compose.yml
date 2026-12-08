@@ -1,0 +1,11 @@
+services:
+  fdp-rules-api:
+    build: .
+    image: fdp-rules-api:0.2.0
+    ports:
+      - "8000:8000"
+    environment:
+      RATE_LIMIT_PER_MINUTE: "60"
+    volumes:
+      - ./data:/app/data:ro
+    restart: unless-stopped

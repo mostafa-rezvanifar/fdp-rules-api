@@ -113,6 +113,18 @@ The script runs on your own computer. The public server deliberately does not fe
 
 ## Run it yourself
 
+The easiest way, on any computer with Docker (no Python needed):
+
+```bash
+git clone https://github.com/mostafa-rezvanifar/fdp-rules-api.git
+cd fdp-rules-api
+docker compose up --build -d      # then open http://localhost:8000/app
+```
+
+The complete guide from zero to finished (installing Docker on Windows, macOS and Linux, using the service, updating, troubleshooting) is in **[docs/INSTALL.md](docs/INSTALL.md)**.
+
+Without Docker:
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -144,6 +156,8 @@ app/rdf_mapping.py  maps RDF predicates of an FDP to rule keys
 app/limiter.py      rate limiter
 app/security.py     rate-limit middleware
 app/static/         the web page (HTML, CSS, JavaScript)
+Dockerfile, docker-compose.yml, .dockerignore   run it in a container
+docs/INSTALL.md     installation and use guide, from zero to finished
 data/rules.json     the 60 rules
 scripts/check_fdp.py  checks a live FDP
 tests/              automated tests
