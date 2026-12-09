@@ -58,7 +58,7 @@ def test_placeholder_is_not_recorded():
 
 
 def test_free_text_needs_human_review():
-    assert status("catalog", "title", "Daniel Tesfa") == "NOT_CHECKABLE"
+    assert status("catalog", "title", "Example Dataset") == "NOT_CHECKABLE"
 
 
 def test_conditional_fixed_value_is_not_checkable_when_condition_unknown():

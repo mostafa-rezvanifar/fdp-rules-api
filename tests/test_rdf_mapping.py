@@ -15,7 +15,7 @@ EN = "http://id.loc.gov/vocabulary/iso639-1/en"
 
 EEPA_FDP = [
     (DCT + "language", EN), (DCT + "license", MIT), (DCAT + "contactPoint", "HDS@eepa.be"),
-    (DCT + "hasVersion", "1.1"), (DCT + "publisher", "Kai Smits"), (DCT + "title", "EEPA FAIR Data Point"),
+    (DCT + "hasVersion", "1.1"), (DCT + "publisher", "Example Publisher"), (DCT + "title", "EEPA FAIR Data Point"),
     (SKOS + "ConceptScheme", HDS), (FDPO + "metadataIssued", "2025-07-18T14:31:18.539Z"),
     (FDPO + "metadataModified", "2026-08-28T08:56:04.922Z"),
     (FDPO + "metadataIdentifier", "https://fairdp.eepa.be"), (DCAT + "endpointURL", "https://fairdp.eepa.be"),
@@ -24,14 +24,14 @@ EEPA_DISTRIBUTION = [
     (DCT + "language", EN), (DCT + "license", MIT), (DCAT + "contactPoint", "HDS@eepa.be"),
     (DCAT + "mediaType", "Allegrograph"),
     (DCAT + "accessURL", "https://ag1jdz6nqkhfjj72.allegrograph.cloud/repositories/DT01"),
-    (DCT + "title", "DT01"), (DCT + "hasVersion", "1.1"), (DCT + "publisher", "Kai Smits"),
+    (DCT + "title", "DT01"), (DCT + "hasVersion", "1.1"), (DCT + "publisher", "Example Publisher"),
     (SKOS + "ConceptScheme", HDS), (DCT + "issued", "2025-12-09T23:00:00.000Z"),
 ]
 EEPA_DATASET = [
     (DCT + "language", EN), (DCT + "license", MIT), (DCAT + "contactPoint", "HDS@eepa.be"),
     (DCAT + "keyword", "Eritrea"), (DCAT + "keyword", "Ransom"),
     (DCAT + "theme", "https://dbpedia.org/page/Ethiopia"), (DCAT + "theme", "https://dbpedia.org/page/Eritrea"),
-    (DCT + "title", "Daniel Tesfa"), (DCT + "hasVersion", "1.1"), (DCT + "publisher", "Kai Smits"),
+    (DCT + "title", "Example Dataset"), (DCT + "hasVersion", "1.1"), (DCT + "publisher", "Example Publisher"),
     (SKOS + "ConceptScheme", HDS), (DCT + "issued", "2025-12-09T23:00:00.000Z"),
 ]
 

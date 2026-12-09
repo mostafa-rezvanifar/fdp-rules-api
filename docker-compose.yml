@@ -1,7 +1,7 @@
 services:
   fdp-rules-api:
     build: .
-    image: fdp-rules-api:0.2.0
+    image: fdp-rules-api:0.2.1
     ports:
       - "8000:8000"
     environment:
